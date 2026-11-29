@@ -4,6 +4,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
@@ -50,6 +54,14 @@ jobs:
 
     - name: Install Yarn
       run: corepack enable
+
+    - name: Cache node_modules
+      uses: actions/cache@v4
+      with:
+        path: js/node_modules
+        key: ${{ matrix.os }}-npm-${{ hashFiles('js/package-lock.json') }}
+        restore-keys: |
+          ${{ matrix.os }}-npm-
 
     - name: Build labextension
       run: |
